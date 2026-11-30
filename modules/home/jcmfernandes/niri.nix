@@ -30,6 +30,9 @@
 
       gestures.hot-corners.off = _: {};
 
+      # Pointer motion must not steal the Alt+Tab selection; clicks still pick.
+      recent-windows.ignore-mouse-hover = _: {};
+
       input = {
         # focus-follows-mouse is deliberately NOT set: merely moving the
         # pointer over a window (a fullscreen one especially) should never
