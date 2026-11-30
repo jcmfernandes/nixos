@@ -450,6 +450,49 @@
       };
     };
 
+    # HolyArrs: one app covering Sonarr/Radarr/Lidarr/Bazarr/Prowlarr/Seerr,
+    # run next to them while it's evaluated. The release binary is static
+    # (CGO_ENABLED=0), so it runs as-is. Only reachable through Caddy.
+    users.users.holyarrs = {
+      isSystemUser = true;
+      group = "media";
+    };
+
+    systemd.services.holyarrs = let
+      holyarrs = pkgs.stdenvNoCC.mkDerivation rec {
+        pname = "holyarrs";
+        version = "1.3.1";
+        src = pkgs.fetchurl {
+          url = "https://github.com/HolyArrs/HolyArrs/releases/download/${version}/holyarrs_${version}_linux_arm64.tar.gz";
+          hash = "sha256-MWa6RovEp3WDsOh9/KqN4GMWQF/8S0SYq5V+Dqe+h2w=";
+        };
+        installPhase = "install -Dm755 holyarrs $out/bin/holyarrs";
+      };
+    in {
+      description = "HolyArrs";
+      after = ["network-online.target"];
+      wants = ["network-online.target"];
+      wantedBy = ["multi-user.target"];
+      # Don't let it write the library into an unmounted /data on the SD card.
+      unitConfig.RequiresMountsFor = ["/data"];
+      environment = {
+        # Default is IPs and localhost only; Caddy forwards these names.
+        HOLYARRS_ALLOWED_HOSTS = "holyarrs.${apex},holyarrs.internal.${apex}";
+        HOLYARRS_TRUSTED_PROXIES = "127.0.0.1";
+      };
+      serviceConfig = {
+        User = "holyarrs";
+        Group = "media";
+        UMask = "0002";
+        ExecStart = "${holyarrs}/bin/holyarrs -config /state/holyarrs -addr 127.0.0.1:${toString domains.holyarrs.port}";
+        # In-app restarts and backup restores exit and expect a restart.
+        Restart = "always";
+        RestartSec = 3;
+        NoNewPrivileges = true;
+        LimitNOFILE = 65536;
+      };
+    };
+
     services.immich = {
       enable = true;
       host = "127.0.0.1";
@@ -514,6 +557,7 @@
       paths = [
         "/state/nixarr"
         "/state/profilarr"
+        "/state/holyarrs"
         "/var/backup/sonarr.db"
         "/var/backup/radarr.db"
         "/var/backup/prowlarr.db"
@@ -523,6 +567,8 @@
         "/var/backup/seerr.db"
         "/var/backup/calibre-web.db"
         "/var/backup/calibre-library.db"
+        "/var/backup/holyarrs.db"
+        "/var/backup/holyarrs-events.db"
         "/data/media/library/books"
         "/var/lib/tailscale/tailscaled.state"
       ];
@@ -556,6 +602,12 @@
         "/data/media/library/books/metadata.db"
         "/data/media/library/books/metadata.db-shm"
         "/data/media/library/books/metadata.db-wal"
+        "/state/holyarrs/holyarrs.db"
+        "/state/holyarrs/holyarrs.db-shm"
+        "/state/holyarrs/holyarrs.db-wal"
+        "/state/holyarrs/holyarrs-events.db"
+        "/state/holyarrs/holyarrs-events.db-shm"
+        "/state/holyarrs/holyarrs-events.db-wal"
       ];
       backupPrepareCommand = ''
         set -eu
@@ -569,7 +621,9 @@
           seerr:/state/nixarr/seerr/db/db.sqlite3 \
           profilarr:/state/profilarr/data/profilarr.db \
           calibre-web:/var/lib/calibre-web/app.db \
-          calibre-library:/data/media/library/books/metadata.db; do
+          calibre-library:/data/media/library/books/metadata.db \
+          holyarrs:/state/holyarrs/holyarrs.db \
+          holyarrs-events:/state/holyarrs/holyarrs-events.db; do
           name=''${pair%%:*}
           src=''${pair#*:}
           [ -f "$src" ] || continue
@@ -724,6 +778,7 @@
       [
         "d /data        0755 root   root   - -"
         "d /data/photos 0700 immich immich - -"
+        "d /state/holyarrs 0750 holyarrs media - -"
       ]
       # Replicate the media-library skeleton onto every mergerfs branch so the
       # create policy always finds the parent dir, regardless of which branch it

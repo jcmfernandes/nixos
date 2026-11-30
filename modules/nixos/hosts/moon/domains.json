@@ -11,5 +11,6 @@
   "shelfmark":      { "port": 8084  },
   "seerr":          { "port": 5055  },
   "qbittorrent":    { "port": 5252  },
-  "calibre":        { "port": 8083  }
+  "calibre":        { "port": 8083  },
+  "holyarrs":       { "port": 6262  }
 }
