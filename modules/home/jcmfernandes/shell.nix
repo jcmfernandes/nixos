@@ -14,6 +14,7 @@
     };
     claude-code = inputs.claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
     blacksmith-cli = inputs.blacksmith-cli.packages.${pkgs.stdenv.hostPlatform.system}.blacksmith-cli;
+    claude-agents-scoped = inputs.claude-agents-scoped.packages.${pkgs.stdenv.hostPlatform.system}.claude-agents-scoped;
   in {
     # Plain zsh as the login shell; hm owns ~/.zshrc and ~/.zshenv directly
     # (the ZDOTDIR-redirect wrapper from modules/wrappedPrograms/ is gone).
@@ -231,6 +232,8 @@
       ### agentic coding harnesses
       # Auto-updated via the claude-code-nix flake.
       claude-code
+      # `claude agents` listing one repository's sessions, worktrees included.
+      claude-agents-scoped
     ];
 
     # Claude Code's background-session supervisor, run as the service

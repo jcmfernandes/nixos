@@ -71,6 +71,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    claude-agents-scoped = {
+      url = "github:jcmfernandes/claude-agents-scoped";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Upstream rather than nixpkgs' devenv: the CLI nags on every shell load
     # when it is behind, and both our channels lag it (at the time of writing
     # 26.05 had 2.1.2 and unstable 2.2.2, against upstream's 2.3.2).

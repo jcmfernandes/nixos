@@ -36,6 +36,26 @@
         "type": "github"
       }
     },
+    "claude-agents-scoped": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796319903,
+        "narHash": "sha256-4yFBdihGDYDneThY4lUIc/CsfC8zWtEEMOTE9bgQvYo=",
+        "owner": "jcmfernandes",
+        "repo": "claude-agents-scoped",
+        "rev": "efe3f25593773660c952b56f4dbec548d111520b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jcmfernandes",
+        "repo": "claude-agents-scoped",
+        "type": "github"
+      }
+    },
     "claude-code-nix": {
       "inputs": {
         "nixpkgs": [
@@ -731,6 +751,7 @@
     "root": {
       "inputs": {
         "blacksmith-cli": "blacksmith-cli",
+        "claude-agents-scoped": "claude-agents-scoped",
         "claude-code-nix": "claude-code-nix",
         "devenv": "devenv",
         "disko": "disko",
