@@ -158,7 +158,7 @@
     home.file.".ssh/id_slashid_yubikey2.pub".source = ./yubikey-ssh/id_slashid_yubikey2.pub;
     home.file.".ssh/allowed_signers".source = ./yubikey-ssh/allowed_signers;
 
-    # The receiving end of forwarding (~/.ssh/rc, multiplexer panes) lives in
+    # The receiving end of forwarding (multiplexer panes) lives in
     # homeModules.ssh-agent-forwarding, which every host gets.
 
     systemd.user.services.yubikey-ssh-agent = {

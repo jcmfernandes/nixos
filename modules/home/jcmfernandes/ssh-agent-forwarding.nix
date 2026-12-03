@@ -6,19 +6,17 @@
   flake.homeModules.ssh-agent-forwarding = {
     # A tmux/zellij pane's shell keeps the SSH_AUTH_SOCK of the connection that
     # spawned it; once that connection drops, the path is dead and a
-    # reattach can't fix it. sshd runs ~/.ssh/rc on every login, so repoint
-    # a stable link at the current forwarded socket there, and have shells
-    # inside a multiplexer use the link instead. Not elsewhere: a direct login
-    # shell's own socket outlives the link whenever a newer session closes.
-    home.file.".ssh/rc".text = ''
-      if [ -S "$SSH_AUTH_SOCK" ]; then
-        ln -sfn "$SSH_AUTH_SOCK" "$HOME/.ssh/agent.sock"
-      fi
-    '';
+    # reattach can't fix it. So shells inside a multiplexer use a stable link
+    # instead and, before each command, repoint it at a forwarded socket that
+    # is still alive. Not elsewhere: a direct login shell's own socket lives
+    # exactly as long as the shell does.
     #
-    # The link tracks the newest login, so it dies with it even while older
-    # connections live on -- including a seconds-long git/rsync one. Before
-    # each command, repoint a dead link at any forwarded socket still alive.
+    # Repointed only once dead, not on every login as ~/.ssh/rc could: the
+    # link would then track the newest connection and die with it while older
+    # ones live on -- including a seconds-long git/rsync one.
+    #
+    # Alive means it accepts a connection, not that the file exists: sshd can
+    # leave the socket of a dead connection behind.
     #
     # OpenSSH 10.1+ creates forwarded sockets as ~/.ssh/agent/s.*.sshd.*;
     # older servers used /tmp/ssh-*/agent.*. Search both. N: no error when
@@ -27,10 +25,16 @@
     programs.zsh.initContent = ''
       if { [ -n "$TMUX" ] || [ -n "$ZELLIJ" ]; } && [ -n "$SSH_CONNECTION" ]; then
         export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+        zmodload zsh/net/socket
+        _agent_alive() {
+          zsocket "$1" 2>/dev/null || return
+          exec {REPLY}>&-
+        }
         _repair_agent_link() {
-          [ -S "$SSH_AUTH_SOCK" ] && return
+          _agent_alive "$SSH_AUTH_SOCK" && return
           local s
           for s in $HOME/.ssh/agent/s.*(N=Uom) /tmp/ssh-*/agent.*(N=Uom); do
+            _agent_alive "$s" || continue
             ln -sfn "$s" "$SSH_AUTH_SOCK"
             return
           done
