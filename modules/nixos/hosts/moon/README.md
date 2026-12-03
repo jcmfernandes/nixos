@@ -28,6 +28,8 @@ Excluded (regenerated on first post-restore run): `/data/photos/thumbs`, `/data/
 |---|---|
 | `/data/state/nixarr` | Sonarr/Radarr/Prowlarr/Bazarr/Plex/Transmission state |
 | `/var/backup/{sonarr,radarr,prowlarr,bazarr}.db` | Consistent SQLite snapshots via `sqlite3 .backup` |
+| `/var/lib/vaultwarden` | Vaultwarden RSA key, attachments, sends (live DB excluded) |
+| `/var/backup/vaultwarden.db` | SQLite snapshot of the Vaultwarden DB |
 | `/var/lib/tailscale/tailscaled.state` | Tailscale node identity |
 
 Excluded (regenerated): `Plex Media Server/{Cache,Logs,Crash Reports}`.

@@ -513,6 +513,19 @@
       };
     };
 
+    # Only reachable through Caddy. No admin panel (no ADMIN_TOKEN). Signups
+    # are open only until the accounts exist; then set SIGNUPS_ALLOWED to
+    # false.
+    services.vaultwarden = {
+      enable = true;
+      domain = "vaultwarden.${apex}";
+      config = {
+        ROCKET_ADDRESS = "127.0.0.1";
+        ROCKET_PORT = domains.vaultwarden.port;
+        SIGNUPS_ALLOWED = true;
+      };
+    };
+
     # Do at most one RDB snapshot every 15 minutes, and only if there
     # are more changes.
     services.redis.servers.immich.save = [[900 1]];
@@ -569,6 +582,8 @@
         "/var/backup/calibre-library.db"
         "/var/backup/holyarrs.db"
         "/var/backup/holyarrs-events.db"
+        "/var/lib/vaultwarden"
+        "/var/backup/vaultwarden.db"
         "/data/media/library/books"
         "/var/lib/tailscale/tailscaled.state"
       ];
@@ -608,6 +623,10 @@
         "/state/holyarrs/holyarrs-events.db"
         "/state/holyarrs/holyarrs-events.db-shm"
         "/state/holyarrs/holyarrs-events.db-wal"
+        "/var/lib/vaultwarden/db.sqlite3"
+        "/var/lib/vaultwarden/db.sqlite3-shm"
+        "/var/lib/vaultwarden/db.sqlite3-wal"
+        "/var/lib/vaultwarden/icon_cache"
       ];
       backupPrepareCommand = ''
         set -eu
@@ -623,7 +642,8 @@
           calibre-web:/var/lib/calibre-web/app.db \
           calibre-library:/data/media/library/books/metadata.db \
           holyarrs:/state/holyarrs/holyarrs.db \
-          holyarrs-events:/state/holyarrs/holyarrs-events.db; do
+          holyarrs-events:/state/holyarrs/holyarrs-events.db \
+          vaultwarden:/var/lib/vaultwarden/db.sqlite3; do
           name=''${pair%%:*}
           src=''${pair#*:}
           [ -f "$src" ] || continue
