@@ -24,5 +24,13 @@
       # Lets sandboxed GTK load the host theme linked by homeModules.gtk.
       overrides.settings.global.Context.filesystems = ["xdg-data/themes:ro" "/nix/store:ro"];
     };
+
+    # Flatpak resolves an app's `xdg-download` permission through
+    # user-dirs.dirs; without the file the sandbox gets no Downloads.
+    xdg.userDirs = {
+      enable = true;
+      # Nothing here reads XDG_*_DIR; explicit to skip the stateVersion warning.
+      setSessionVariables = false;
+    };
   };
 }
