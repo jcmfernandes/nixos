@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     flake-parts = {
@@ -39,7 +39,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -49,7 +49,7 @@
     };
 
     nixarr = {
-      url = "github:nix-media-server/nixarr/7e1dab87509bee3092a812012a5efa72aaf3963e";
+      url = "github:nix-media-server/nixarr/8035dc9a3fcbed25e29e8b0eb3572899d4bd465b";
       # Follows stable with the rest of the fleet. It followed unstable
       # from 2026-05 only because services.shelfmark was not in stable
       # yet; stable ships shelfmark 1.3.0 now.

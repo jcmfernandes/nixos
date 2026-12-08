@@ -23,10 +23,8 @@
   #
   # Using stable's nixosSystem. moon still follows the same channel as
   # vivivi for cache-hit alignment -- that part never changed, only which
-  # channel. Stable is also what nixos-raspberrypi pins its own nixpkgs
-  # to, so the Pi kernel package and the NixOS modules reading it are
-  # built from the same release; straddling them is what produced the
-  # 26.11 breakages.
+  # channel. nixos-raspberrypi still pins 26.05, one release behind; the
+  # resulting kernel mismatch is patched in hardware.nix.
   # No `system =` arg: nixpkgs.hostPlatform is set by raspberry-pi-5.base
   # inside moonConfiguration, which is the modern convention.
   flake.nixosConfigurations.moon = inputs.nixpkgs.lib.nixosSystem {

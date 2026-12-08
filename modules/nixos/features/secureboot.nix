@@ -25,10 +25,8 @@
       (lib.mkIf config.boot.lanzaboote.enable {
         boot = {
           loader.systemd-boot.enable = lib.mkForce false;
-          # systemd initrd is required for TPM2-backed LUKS unlock. It is
-          # already the nixpkgs 26.05 default; set explicitly as a guard so
-          # arming never silently loses TPM unlock if that default changes.
-          initrd.systemd.enable = true;
+          # TPM2-backed LUKS unlock needs systemd initrd, the only initrd
+          # nixpkgs ships since 26.11.
 
           # TPM2 auto-unlock for the LUKS root. Inert on its own: the TPM
           # must be enrolled by hand, once, on the machine

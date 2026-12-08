@@ -35,13 +35,32 @@
 
     nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
 
-    # nixos-raspberrypi pins its own nixpkgs to 26.05, the same release
-    # moon builds from, so the kernel package and the NixOS modules that
-    # read it agree and no passthru patching is needed. If moon is ever
-    # moved to a newer channel ahead of nixos-raspberrypi, the `target` /
-    # `buildDTBs` mismatch comes back -- see the workaround in this file's
-    # history and https://github.com/nvmd/nixos-raspberrypi/issues/201.
-    boot.kernelPackages = rpiPackages.linuxPackages_rpi5;
+    # nixpkgs 26.11 moved the kernel's `target` and `buildDTBs` from
+    # stdenv.hostPlatform.linux-kernel onto the kernel package's passthru.
+    # nixos-raspberrypi still builds its kernel from its own 26.05 pin, so
+    # the package predates that move while the NixOS modules reading it are
+    # 26.11: "attribute 'buildDTBs' missing" (nixpkgs' device-tree.nix) and
+    # "attribute 'target' missing" (nixos-raspberrypi's bootloader module).
+    # Upstream: https://github.com/nvmd/nixos-raspberrypi/issues/201
+    #
+    # Re-add the two attributes. passthru is not a derivation input, so
+    # drvPath is unchanged and the kernel still substitutes from
+    # nixos-raspberrypi.cachix.org. overrideAttrs rather than `//`:
+    # boot.kernelPackages' `apply` calls `kernel.override`, which drops `//`
+    # additions but keeps overrideAttrs. Values match what nixpkgs computes
+    # for this kernel (pkgs.linux_rpi5.{target,buildDTBs}).
+    #
+    # Drop this once nixos-raspberrypi pins 26.11.
+    boot.kernelPackages = rpiPackages.linuxPackages_rpi5.extend (_: kprev: {
+      kernel = kprev.kernel.overrideAttrs (old: {
+        passthru =
+          (old.passthru or {})
+          // {
+            target = "Image";
+            buildDTBs = true;
+          };
+      });
+    });
 
     networking.hostId = "cdbfae8b";
 

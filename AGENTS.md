@@ -86,8 +86,8 @@ The four hosts differ significantly:
 - **karma** — x86_64 desktop (niri/Wayland). Plain `nixpkgs.lib.nixosSystem`.
 - **moon** — Raspberry Pi 5 media server (aarch64). Built via
   `nixos-raspberrypi` (needs `inject-overlays` for the Pi kernel/firmware)
-  and pinned to stable nixpkgs (`nixos-26.05`) -- `nixos-raspberrypi` itself
-  pins its nixpkgs to 26.05, which makes stable the aligned channel choice.
+  and pinned to stable nixpkgs (`nixos-26.11`). `nixos-raspberrypi` still
+  pins 26.05, so `hardware.nix` patches its kernel's passthru until it moves.
   Runs `nixarr` (Sonarr/Radarr/etc.), Immich, and nightly restic backups to
   IONOS S3 — see `modules/nixos/hosts/moon/README.md` for the backup/restore
   runbook. Requires an explicit `fileSystems."/boot/firmware"` mount or

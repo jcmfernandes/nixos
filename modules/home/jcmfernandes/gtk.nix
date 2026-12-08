@@ -41,6 +41,7 @@
     # points GTK at them; homeModules.niri names the same theme and size so the
     # compositor-drawn pointer matches.
     home.pointerCursor = {
+      enable = true;
       name = "Adwaita";
       package = pkgs.adwaita-icon-theme;
       size = 24;

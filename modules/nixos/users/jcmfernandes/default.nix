@@ -19,6 +19,10 @@
     # to the shell choice, so every host importing this module gets it.
     programs.zsh.enable = true;
 
+    # homeModules.cli ships sshfs, which needs the fusermount3 wrapper.
+    # Opt-in since nixpkgs 26.11.
+    programs.fuse.enable = true;
+
     users.users.jcmfernandes = {
       isNormalUser = true;
       shell = pkgs.zsh;

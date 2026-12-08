@@ -169,7 +169,7 @@
     # once per image, so a compose file full of short names (redis:..,
     # postgres:.., neo4j:..) turns every cold start into a quiz. Images that
     # really do live elsewhere should carry their registry in the reference.
-    virtualisation.containers.registries.search = ["docker.io"];
+    virtualisation.containers.registries.settings.unqualified-search-registries = ["docker.io"];
 
     # Trust the local mkcert development CA, so that the same work dev stack's
     # https://*.local endpoints verify. `mkcert -install` normally
