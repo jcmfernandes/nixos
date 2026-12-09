@@ -61,9 +61,27 @@
     # per-connection children -- and the daemon, being emacs-pgtk-headless,
     # survives the hangup. Killed, waypipe can't unlink its sockets, so we
     # do. Only hosts that run the daemon (import homeModules.emacs) qualify.
+    #
+    # Waypipe forwards Wayland only, so links would open on <host>'s screen.
+    # A socket forwarded back over ssh (sshd binds it 0600) reaches a local
+    # listener that opens http(s) URLs here; the frame finds it through its
+    # client's EMACS_BROWSE_SOCKET (jmf-browse-url in the emacs config).
+    # Assumes the same uid on both hosts.
+    open-url = pkgs.writeShellScript "emacs-remote-open-url" ''
+      read -r url
+      case "$url" in
+        http://* | https://*) exec ${pkgs.util-linux}/bin/setsid -f ${pkgs.xdg-utils}/bin/xdg-open "$url" >/dev/null 2>&1 ;;
+      esac
+    '';
     emacs-remote = pkgs.writeShellScriptBin "emacs-remote" ''
-      remote='emacsclient -c; rm -f "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "/tmp/waypipe-server-''${WAYLAND_DISPLAY#wayland-}.sock"; kill -- -$PPID'
-      exec ${lib.getExe pkgs.waypipe} ssh "$1" sh -c "'$remote'"
+      tag=$(${pkgs.coreutils}/bin/mktemp -u XXXXXXXXXX)
+      local_sock="$XDG_RUNTIME_DIR/emacs-browse-$tag.sock"
+      remote_sock="/run/user/$(${pkgs.coreutils}/bin/id -u)/emacs-browse-$tag.sock"
+      ${lib.getExe pkgs.socat} UNIX-LISTEN:"$local_sock",fork,mode=600 EXEC:${open-url} &
+      listener=$!
+      trap 'kill "$listener"; rm -f "$local_sock"' EXIT
+      remote="export EMACS_BROWSE_SOCKET=$remote_sock; "'emacsclient -c; rm -f "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "/tmp/waypipe-server-''${WAYLAND_DISPLAY#wayland-}.sock" "$EMACS_BROWSE_SOCKET"; kill -- -$PPID'
+      ${lib.getExe pkgs.waypipe} ssh -R "$remote_sock:$local_sock" "$1" sh -c "'$remote'"
     '';
     remoteEntry = host: {
       name = "Emacs on ${host}";
