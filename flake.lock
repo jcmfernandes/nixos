@@ -43,11 +43,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796343810,
-        "narHash": "sha256-ZN3b1HAb/FE4XOesBMkzbG1m7ULExVqZ90JB/QiN5cM=",
+        "lastModified": 1796922497,
+        "narHash": "sha256-HQaWt9XJzHB8Hig360HIpF2ye4hfaHZKw9dBI6ZPiFU=",
         "owner": "jcmfernandes",
         "repo": "claude-agents-scoped",
-        "rev": "91763ec886528c9833032787e7c678b9348cb733",
+        "rev": "fd32e7259afce75bab2b40d70dba3789d2e11ccf",
         "type": "github"
       },
       "original": {
