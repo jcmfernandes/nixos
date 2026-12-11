@@ -117,6 +117,12 @@
       }
     ];
 
+    # Without it old generations fill the SD card.
+    nix.gc = {
+      automatic = true;
+      options = "--delete-older-than 30d";
+    };
+
     # nixpkgs.overlays: see moonOverlays.
 
     # smartd.devices, sysctl, bootloader: see moonHardware.
