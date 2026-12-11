@@ -35,32 +35,10 @@
 
     nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
 
-    # nixpkgs 26.11 moved the kernel's `target` and `buildDTBs` from
-    # stdenv.hostPlatform.linux-kernel onto the kernel package's passthru.
-    # nixos-raspberrypi still builds its kernel from its own 26.05 pin, so
-    # the package predates that move while the NixOS modules reading it are
-    # 26.11: "attribute 'buildDTBs' missing" (nixpkgs' device-tree.nix) and
-    # "attribute 'target' missing" (nixos-raspberrypi's bootloader module).
-    # Upstream: https://github.com/nvmd/nixos-raspberrypi/issues/201
-    #
-    # Re-add the two attributes. passthru is not a derivation input, so
-    # drvPath is unchanged and the kernel still substitutes from
-    # nixos-raspberrypi.cachix.org. overrideAttrs rather than `//`:
-    # boot.kernelPackages' `apply` calls `kernel.override`, which drops `//`
-    # additions but keeps overrideAttrs. Values match what nixpkgs computes
-    # for this kernel (pkgs.linux_rpi5.{target,buildDTBs}).
-    #
-    # Drop this once nixos-raspberrypi pins 26.11.
-    boot.kernelPackages = rpiPackages.linuxPackages_rpi5.extend (_: kprev: {
-      kernel = kprev.kernel.overrideAttrs (old: {
-        passthru =
-          (old.passthru or {})
-          // {
-            target = "Image";
-            buildDTBs = true;
-          };
-      });
-    });
+    # raspberry-pi-5.base defaults to pkgs.linuxPackages_rpi5, built against
+    # our nixpkgs rev, which nixos-raspberrypi.cachix.org doesn't have. Its
+    # flake's own package is built against its pin, which the cache does.
+    boot.kernelPackages = rpiPackages.linuxPackages_rpi5;
 
     networking.hostId = "cdbfae8b";
 
