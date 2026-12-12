@@ -659,10 +659,10 @@
         plugins = ["github.com/caddy-dns/njalla@v0.0.0-20250823094507-f709141f1fe6"];
         # Vendor hash of caddy + the plugin above. It is tied to caddy's own
         # version, not just the plugin pin, so a nixpkgs caddy bump changes
-        # it: this one is for 2.11.7. A stale value fails the build with
+        # it: this one is for 2.11.9. A stale value fails the build with
         # "hash mismatch in fixed-output derivation" and the correct hash in
         # the "got:" line.
-        hash = "sha256-N5mVPAO9s1FYSyEvMEm9YGdl1YnnmxnXHiUuA2WHr6Y=";
+        hash = "sha256-gup5BD0hUiITm8a7pBlyafhm2W44qoPk0S3AnQv0nhQ=";
       };
       environmentFile = config.sops.secrets.caddy_env.path;
       # Each service answers on two names: <name>.<apex> resolves to moon's
