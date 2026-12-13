@@ -124,6 +124,12 @@
     home.sessionVariables.DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/podman/podman.sock";
     systemd.user.sessionVariables.DOCKER_HOST = "unix://\${XDG_RUNTIME_DIR}/podman/podman.sock";
 
+    # Have Node (and so Claude Code) trust the system CA store on top of its
+    # bundled roots, so local dev stacks' mkcert-signed https endpoints verify
+    # (the hosts add the mkcert CA through security.pki). Set twice, as above.
+    home.sessionVariables.NODE_USE_SYSTEM_CA = "1";
+    systemd.user.sessionVariables.NODE_USE_SYSTEM_CA = "1";
+
     # The CLI toolchain, previously baked into the wrapped shell's PATH;
     # the per-user profile now carries it.
     home.packages = with pkgs; [
