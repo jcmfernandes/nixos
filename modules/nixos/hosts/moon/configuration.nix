@@ -801,6 +801,8 @@
         ["audiobooks" "books" "music" "podcasts" "movies" "shows"])
       ["/mnt/disk1" "/mnt/disk2" "/mnt/disk3"];
 
-    system.stateVersion = config.system.nixos.release;
+    # Release moon's on-disk state was last set up under. Never bump it:
+    # it selects defaults like the postgresql major version.
+    system.stateVersion = "26.05";
   };
 }
