@@ -39,8 +39,8 @@
     # -S, not -n: a forwarded socket is session-scoped and vanishes with the
     # session that carried it, so a stale path in the environment is a live
     # possibility (notably under the emacs daemon, which keeps whatever the
-    # last client handed it). Requiring an actual socket makes both this and
-    # the ssh Match block below fall back rather than aim at a dead path.
+    # last client handed it). Requiring an actual socket makes this fall
+    # back rather than aim at a dead path.
     pickAgent = ''
       pick_agent() {
         local s held f type blob _
@@ -95,6 +95,20 @@
       fi
       echo "yk-signing-key: no agent holds any of $*" >&2
       exit 1
+    '';
+
+    # ssh's Match exec: point $XDG_RUNTIME_DIR/yk-ssh-agent.sock at the agent
+    # pick_agent finds holding a login key; fail when none does. Decides by
+    # what agents hold, not by the environment, which a long-lived shell (an
+    # emacs terminal opened before I went remote) keeps stale. Replaced via
+    # rename so a concurrent ssh never finds the link missing.
+    yk-ssh-agent-link = pkgs.writeShellScript "yk-ssh-agent-link" ''
+      ${pickAgent}
+      [ -n "$XDG_RUNTIME_DIR" ] || exit 1
+      read -r sock _ < <(pick_agent ${./yubikey-ssh/id_ist_yubikey1.pub} ${./yubikey-ssh/id_ist_yubikey2.pub}) || exit 1
+      link=$XDG_RUNTIME_DIR/yk-ssh-agent.sock
+      ${pkgs.coreutils}/bin/ln -sfn "$sock" "$link.$$" &&
+        ${pkgs.coreutils}/bin/mv -Tf "$link.$$" "$link"
     '';
 
     yubikey-usb-monitor = pkgs.writeShellApplication {
@@ -238,26 +252,18 @@
       enable = true;
       enableDefaultConfig = false;
       settings = {
-        # Same exception as yk-ssh-keygen: over a forwarded agent the pinned
-        # socket below is keyless and refuses to authenticate, so let the
-        # inherited SSH_AUTH_SOCK win. First-obtained-value-wins means this
-        # block only has to override IdentityAgent -- IdentitiesOnly and
-        # IdentityFile still come from the block after it.
+        # Use whichever agent holds a login key -- a forwarded one when the
+        # YubiKey is on the machine I came from (see yk-ssh-agent-link). When
+        # none does, the exec fails and the pinned socket below applies.
+        # First-obtained-value-wins means this block only has to override
+        # IdentityAgent -- IdentitiesOnly and IdentityFile still come from the
+        # block after it.
         #
         # Note the comma-separated host list: `Match host` takes a
         # pattern-list, unlike `Host`, which is space-separated.
-        #
-        # Both conditions are load-bearing. SSH_CONNECTION alone is not
-        # enough: without a usable socket this block still wins and resolves
-        # IdentityAgent to nothing, at which point ssh falls back to reading
-        # the *public* key as a private one and dies with "error in
-        # libcrypto: unsupported" -- worse than never having matched. And a
-        # socket alone is not enough either, because a local session's
-        # SSH_AUTH_SOCK (gnome-keyring's gcr/ssh) is a perfectly good socket
-        # that holds none of the PIV keys.
         forwarded-agent = lib.hm.dag.entryBefore ["github.com moon vivivi karma anuchka"] {
-          header = ''Match host github.com,moon,vivivi,karma,anuchka exec "test -n \"$SSH_CONNECTION\" && test -S \"$SSH_AUTH_SOCK\""'';
-          IdentityAgent = "SSH_AUTH_SOCK";
+          header = ''Match host github.com,moon,vivivi,karma,anuchka exec "${yk-ssh-agent-link}"'';
+          IdentityAgent = "\${XDG_RUNTIME_DIR}/yk-ssh-agent.sock";
         };
 
         # Authenticate with the PIV slot-83 key of either YubiKey (ECDSA on
