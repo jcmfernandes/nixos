@@ -11,6 +11,23 @@
   }: let
     noctaliaExe = lib.getExe inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
+    # Easy Effects' virtual sink ignores its own volume (monitor.channel-volumes
+    # is false), so when it's the default, print the device it plays into.
+    audibleSink = lib.getExe (pkgs.writeShellApplication {
+      name = "audible-sink";
+      runtimeInputs = with pkgs; [wireplumber pipewire jq gnused];
+      text = ''
+        sink=@DEFAULT_AUDIO_SINK@
+        if [[ $(wpctl inspect "$sink") == *'node.name = "easyeffects_sink"'* ]]; then
+          device=$(sed -n 's/^outputDevice=//p' "''${XDG_CONFIG_HOME:-$HOME/.config}/easyeffects/db/easyeffectsrc")
+          id=$(pw-dump | jq --arg name "$device" \
+            'first(.[] | select(.type == "PipeWire:Interface:Node" and .info.props["node.name"] == $name) | .id)')
+          sink=''${id:-$sink}
+        fi
+        echo "$sink"
+      '';
+    });
+
     settings = {
       prefer-no-csd = _: {};
 
@@ -159,9 +176,9 @@
         "Mod+Escape".spawn-sh = "${noctaliaExe} msg session lock";
         "Mod+V".spawn-sh = ''${pkgs.alsa-utils}/bin/amixer sset Capture toggle'';
 
-        "XF86AudioRaiseVolume".spawn-sh = "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+";
-        "XF86AudioLowerVolume".spawn-sh = "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%-";
-        "XF86AudioMute".spawn-sh = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+        "XF86AudioRaiseVolume".spawn-sh = ''wpctl set-volume -l 1.4 "$(${audibleSink})" 5%+'';
+        "XF86AudioLowerVolume".spawn-sh = ''wpctl set-volume -l 1.4 "$(${audibleSink})" 5%-'';
+        "XF86AudioMute".spawn-sh = ''wpctl set-mute "$(${audibleSink})" toggle'';
 
         # Routed through noctalia rather than brightnessctl so the change
         # goes through the same backend as its brightness widget and gets
