@@ -108,6 +108,30 @@
       # changed this chip's power-save DTIM policy.
       networkmanager.wifi.powersave = false;
 
+      # 4G dongle as backup uplink. Wi-Fi's metric is 600; NetworkManager adds
+      # 20000 to links that fail the connectivity check.
+      networkmanager.settings = {
+        # Pinned in /etc/hosts below, as DNS follows the default route: a lookup
+        # would fail on both links when Wi-Fi's uplink dies. HTTPS, so portals
+        # can't spoof it.
+        connectivity = {
+          uri = "https://one.one.one.one/cdn-cgi/trace";
+          response = "fl=";
+          interval = 60;
+        };
+        # As ethernet, the dongle would default to 100 and beat Wi-Fi.
+        connection-4g = {
+          match-device = "driver:rndis_host,driver:cdc_ether";
+          "ipv4.route-metric" = 700;
+          "ipv6.route-metric" = 700;
+        };
+      };
+      # Both families: each is checked separately.
+      hosts = {
+        "1.1.1.1" = ["one.one.one.one"];
+        "2606:4700:4700::1111" = ["one.one.one.one"];
+      };
+
       # Tailnet-only access, like vivivi. karma lives in a coworking space on
       # a hostile LAN, so nothing must be reachable from it: tailscale0 is the
       # only trusted interface, so SSH/etc. are reachable over the
@@ -132,6 +156,9 @@
     # each activation, so `nixos-rebuild switch` and every boot wipe whatever
     # hostctl wrote. Re-add the domains after a rebuild.
     environment.etc.hosts.mode = "0644";
+
+    # Flip the 4G dongle (Huawei E3372-325) from storage to network mode.
+    hardware.usb-modeswitch.enable = true;
 
     virtualisation.libvirtd.enable = true;
     programs.virt-manager.enable = true;
