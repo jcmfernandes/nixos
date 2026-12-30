@@ -28,6 +28,7 @@
       self.homeModules.flatpak
       self.homeModules.firefox
       self.homeModules.emacs
+      self.homeModules.argh
       self.homeModules.enchant
       self.homeModules.easyeffects
       self.homeModules.upsIndicator
@@ -44,7 +45,7 @@
     };
 
     # Secrets shared by the desktop hosts, in one file encrypted to just
-    # them (see .sops.yaml). Read by claude-or (homeModules.shell).
+    # them (see .sops.yaml). Read by claude-or (homeModules.shell) and argh.
     sops.secrets.openrouter_api_key = {
       sopsFile = "${self}/secrets/desktop.yaml";
       owner = "jcmfernandes";
