@@ -126,6 +126,22 @@
           "ipv6.route-metric" = 700;
         };
       };
+      # Fixed IP, as the dongle's DMZ targets an address and its MAC (hence DHCP
+      # lease) changes on every plug. Also matches USB-tethered phones.
+      networkmanager.ensureProfiles.profiles."4g" = {
+        connection = {
+          id = "4g";
+          type = "ethernet";
+          autoconnect-priority = 10;
+        };
+        match.driver = "rndis_host;cdc_ether;";
+        ipv4 = {
+          method = "manual";
+          address1 = "192.168.8.100/24,192.168.8.1";
+          dns = "192.168.8.1;";
+        };
+        ipv6.method = "auto";
+      };
       # Both families: each is checked separately.
       hosts = {
         "1.1.1.1" = ["one.one.one.one"];
