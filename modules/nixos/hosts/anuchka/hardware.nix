@@ -26,6 +26,22 @@
 
     hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
+    # linux-firmware 20261224 breaks this Wi-Fi card (WCN6855 hw2.1). Drop once
+    # fixed: https://github.com/NixOS/nixpkgs/issues/608412
+    nixpkgs.overlays = [
+      (_final: prev: {
+        linux-firmware = prev.linux-firmware.overrideAttrs (_old: {
+          version = "20261124";
+          src = prev.fetchFromGitLab {
+            owner = "kernel-firmware";
+            repo = "linux-firmware";
+            tag = "20261124";
+            hash = "sha256-7iWet8RejUgm9L2oiZkUiWoW7NvtKZ+fBaVDFgGLcnM=";
+          };
+        });
+      })
+    ];
+
     networking.useDHCP = lib.mkDefault true;
 
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
